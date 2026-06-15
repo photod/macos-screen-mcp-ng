@@ -48,9 +48,8 @@ htmlcov/
 # Project specific
 *.png
 
-# Local working docs (not for the public repo)
+# Local working doc (worklog) — not for the public repo
 handoff.md
-BLOG-DRAFT.md
 
 # OS specific
 .DS_Store
