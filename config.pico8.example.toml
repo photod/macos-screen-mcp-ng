@@ -1,0 +1,30 @@
+# macos-screen-mcp allowlist — ONLY PICO-8 and FAKE-08 may be seen + controlled.
+# Everything else is denied (default-deny is in effect for any non-match).
+#
+# Copy to:  ~/.config/macos-screen-mcp/config.toml
+#
+# `owner` matches the window-owner (app) name reported by list_windows. The
+# exact spelling can vary ("PICO-8", "pico8", "FAKE08", "fake-08"), so these
+# rules use case-insensitive globs. If a window still shows as blocked, run
+# list_windows, read the real `owner`, and tighten the pattern below.
+
+# --- PICO-8 ---  (see + type)
+# A [[capture]] rule may also carry a capture profile so screenshots come back
+# small + crisp automatically (no per-call args). PICO-8 renders a 128x128
+# canvas, so snap to that grid with nearest-neighbour (lossless pixel art):
+[[capture]]
+owner = "pico*8"
+native_grid = 128       # snap the long edge to 128 px via an integer ratio
+resample = "nearest"    # crisp pixel art (use "smooth" for UI/photos)
+# region = [0, 24, 512, 512]   # optional: crop to just the canvas (logical x,y,w,h)
+# Other profile keys: scale = 0.5, max_long_edge = 384
+
+[[interact]]
+owner = "pico*8"
+
+# --- FAKE-08 ---  (see + type)
+[[capture]]
+owner = "fake*08"
+
+[[interact]]
+owner = "fake*08"

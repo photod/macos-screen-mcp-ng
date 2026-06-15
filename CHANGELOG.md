@@ -1,70 +1,65 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to **macos-screen-mcp-ng** are documented here. Versioning is
+semantic; `1.0.0` is the first public release of this fork. (It is a security
+hardened rewrite of [`jhead/macos-screen-mcp`](https://github.com/jhead/macos-screen-mcp);
+see that repository for its pre-fork history.)
 
-## [Unreleased]
+## [1.0.0] - 2026-06-15
 
-### Added
+First public release — a **stdio, deny-by-default MCP server** for seeing and
+driving allowlisted macOS windows, rebuilt from the upstream HTTP/SSE
+proof-of-concept.
 
-- Initial project setup
-- Basic project structure
-- Dependencies configuration
-- Window management module
-- MCP server implementation
-- Screenshot capture functionality
-- Base64 encoding option for image responses
-- Search by owner name option with search_in_owner parameter
-- CORS support for MCP server
-- Health check endpoint for MCP server
-- External connection support (0.0.0.0 binding)
-- Enhanced logging configuration
-- Keyboard control functionality
-  - Added KeyboardManager class for handling keyboard input
-  - Added send_key tool for sending individual key presses with modifiers
-  - Added type_text tool for typing sequences of text
-  - Support for common keys and modifier keys (command, shift, control, option)
+### Security / hardening (vs. upstream)
 
-### Changed
+- **stdio only** — no socket, CORS, or DNS-rebinding surface (upstream ran
+  FastAPI/uvicorn SSE on `0.0.0.0:8000` unauthenticated).
+- **Default-deny TOML allowlist** with independent `capture` / `interact` tiers
+  and optional per-window capture profiles.
+- Input requires the target window **frontmost**; **danger-combo blocklist**
+  (superset match: ⌘Q/W/H/M/Tab/Space, ⌘⌥Esc, ⌃⌘Q); **Secure-Input** detection;
+  size-rotated **JSON-lines audit log** of every action.
+- Screenshots are **inline base64, never persisted**. Dependencies trimmed to
+  pyobjc + pillow + mcp (dropped fastapi, uvicorn, numpy, and the unused
+  `python-jose`).
 
-- Renamed module from `mcp-window` to `macos-screen-mcp` to better reflect its functionality
-- Updated all documentation and configuration files to use the new module name
-- Enhanced window search to include application name (owner) in search criteria
-- Improved window search to prioritize exact matches in owner field
-- Fixed screenshot capture by using correct Quartz methods for image dimensions
-- Fixed screenshot capture by using correct Quartz methods for data provider access
-- Fixed screenshot capture to only capture the target window by using window bounds
-- Fixed screenshot capture to handle Retina displays by using kCGWindowListOptionIncludingWindow
-- Fixed screenshot capture color accuracy by properly handling BGRA to RGBA conversion
-- Updated server configuration for MCP compatibility
-- Added numpy and python-jose dependencies for enhanced functionality
+### Tools (11)
 
-### Fixed
+`list_windows`, `find_window`, `capture`, `focus`, `press_key`, `type_text`,
+`click`, `drag`, `run_actions`, `permissions`, `reload_allowlist`.
 
-- Fixed incomplete CORS middleware configuration by adding missing allow_headers parameter
-- Fixed truncated logging message in capture_window_screenshot function
-- Fixed uvicorn server configuration in **main**.py to include all necessary parameters
-- Fixed MCP server initialization by using correct initialize() method instead of non-existent wait_for_initialization()
-- Added proper error handling for initialization failures
+- `press_key` taps or holds any named key; `run_actions` batches a whole
+  sequence in one round-trip (`key_down`/`key_up`/`move` are batch steps).
+- `capture` **de-Retinas by default** with `scale` / `max_long_edge` /
+  `native_grid` (lossless integer-snap for pixel art) / `region` crop /
+  `if_changed` (returns a small marker instead of an identical frame).
+- `list_windows` returns one compact payload and hides system chrome; tools are
+  self-describing (schema enums, error `hint`s) and the server `instructions`
+  let a cold model operate it without external docs.
 
-## [1.0.0] - 2024-04-06
+### Notable correctness fixes (vs. upstream)
 
-### Added
+- **`focus` actually activates** the window (AppleScript Apple Event confirmed by
+  polling the frontmost pid; needs a one-time Automation grant) instead of
+  silently no-opping.
+- **Retina capture is correct** — `kCGWindowImageBoundsIgnoreFraming` plus a
+  unit-tested BGRA decode fix the upstream right-edge garbage.
+- `run_actions` has a cross-step danger-combo guard (incl. right-hand
+  modifiers), releases held keys on exit, and bounds steps / captures / wait /
+  typed chars.
 
-- Initial implementation of window screenshot capture functionality
-- Window management and search capabilities
-- Health check endpoint
-- Logging system with file and console output
-- MCP SDK integration for protocol compliance
+### Tooling & docs
 
-### Changed
+- `mypy --strict`, `ruff`, `bandit`, and a `pytest` suite (mocked macOS calls);
+  `run.sh` entry point; `--doctor` / `--dry-run` diagnostics.
+- `SKILLS.md` agent guide ships **inside the package** and is served as an MCP
+  resource (`guide://skills`).
 
-- Refactored server to implement MCP protocol using official SDK
-- Updated API endpoints to follow MCP specifications
-- Improved error handling and logging
-- Standardized base64 encoding for image responses
+---
 
-### Fixed
-
-- Window screenshot capture reliability
-- Error handling for non-existent windows
-- Base64 encoding consistency
+Forked from [`jhead/macos-screen-mcp`](https://github.com/jhead/macos-screen-mcp)
+(MIT). The upstream proof-of-concept exposed an unauthenticated HTTP/SSE server
+on `0.0.0.0` with system-wide keystroke injection and no allowlist; this fork is
+a ground-up security rewrite. See the upstream repository for its pre-fork
+changelog.

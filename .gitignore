@@ -37,6 +37,14 @@ logs/
 server.log
 mcp_server.log
 
+# Test / type / lint caches + coverage
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
 # Project specific
 *.png
 

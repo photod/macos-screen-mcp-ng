@@ -1,0 +1,46 @@
+# macos-screen-mcp allowlist  —  DEFAULT-DENY
+#
+# Copy to:   ~/.config/macos-screen-mcp/config.toml
+#   or set:  MACOS_SCREEN_MCP_CONFIG=/absolute/path/to/config.toml
+#
+# With NO config file (or no matching rule) the tool can SEE nothing and
+# TOUCH nothing. You must explicitly allow each window below.
+#
+# Matching:
+#   owner  -> the application name   (e.g. "Safari", "iTerm2", "Code")
+#   title  -> the window title
+#   Both are case-insensitive glob patterns ("*" = anything). If a rule sets
+#   both fields, BOTH must match. At least one field is required per rule.
+#
+# Two INDEPENDENT capability tiers:
+#   [[capture]]   the window may be listed + screenshotted
+#   [[interact]]  the window may receive press_key / type_text / click
+#                 (interaction ALSO requires the window to be frontmost at
+#                  send time — keystrokes go to the focused app, so we refuse
+#                  to type unless your allowed target is actually in front)
+#
+# Optional capture-profile keys on a [[capture]] rule set the default downscale
+# for that window (token savings, no per-call args):
+#   native_grid = 128        # snap to an N-px grid (nearest) — crisp pixel art
+#   scale = 0.5              # or shrink to a fraction of captured pixels
+#   max_long_edge = 384      # or cap the longer edge to N px
+#   resample = "nearest"     # nearest | smooth | auto
+#   region = [x, y, w, h]    # capture only this sub-rect (window-logical coords)
+#
+# ---------------------------------------------------------------------------
+# Examples (commented out → still denied). Uncomment / edit to opt in.
+# ---------------------------------------------------------------------------
+
+# Let the model read your browser, but never type into it:
+# [[capture]]
+# owner = "Safari"
+
+# A scratch editor the model may both see and type into:
+# [[capture]]
+# owner = "TextEdit"
+# [[interact]]
+# owner = "TextEdit"
+
+# Capture one specific window by title, from any app:
+# [[capture]]
+# title = "* — Notes"

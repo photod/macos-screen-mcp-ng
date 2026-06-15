@@ -1,6 +1,11 @@
-"""MCP Window Screenshot Server
+"""macos-screen-mcp — stdio MCP server for allowlisted window screenshots + scoped input."""
 
-A Model Context Protocol server that provides window screenshot capabilities.
-"""
+from __future__ import annotations
 
-__version__ = "1.0.0" 
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
+
+try:
+    __version__ = _pkg_version("macos-screen-mcp-ng")
+except PackageNotFoundError:  # pragma: no cover - running from a source tree without install
+    __version__ = "0.0.0+unknown"
