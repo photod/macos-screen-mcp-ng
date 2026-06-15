@@ -48,6 +48,10 @@ htmlcov/
 # Project specific
 *.png
 
+# Local working docs (not for the public repo)
+handoff.md
+BLOG-DRAFT.md
+
 # OS specific
 .DS_Store
 Thumbs.db 
